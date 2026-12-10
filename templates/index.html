@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 
 {% block obsah %}
-<h1>Knihy</h1>
+<h1>Ukoly</h1>
 
 <table>
     <tr>
         <th>Název</th>
-        <th>Autor</th>
-        <th>Rok</th>
+        <th>Předmět</th>
         <th>Stav</th>
+        <th>Datum odevzdání</th>
     </tr>
-    {% for kniha in knihy %}
+    {% for ukol in ukoly %}
     <tr>
-        <td><a href="{{ url_for('kniha', kniha_id=kniha['id']) }}">{{ kniha['nazev'] }}</a></td>
-        <td>{{ kniha['autor'] }}</td>
-        <td>{{ kniha['rok'] }}</td>
-        <td>{% if kniha['dostupna'] %}✅ dostupná{% else %}⛔ půjčená{% endif %}</td>
+        <td><a href="{{ url_for('ukol', ukol_id=ukol['id']) }}">{{ ukol['ukol'] }}</a></td>
+        <td>{{ ukol['nazev'] }}</td>
+        <td>{{ ukol['stav'] }}</td>
+        <td>{{ ukol['datum_odevzdani'] }}</td>
     </tr>
     {% endfor %}
 </table>
 
-<p>Celkem knih: {{ knihy | length }}</p>
+<p>Celkem úkolů: {{ ukoly| length }}</p>
 {% endblock %}

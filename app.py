@@ -21,69 +21,52 @@ def get_db():
     return db
 
 
-# ---------- Seznam: READ všech záznamů ----------
 @app.route("/")
 def index():
     db = get_db()
-    knihy = db.execute(
-        "SELECT id, nazev, autor, rok, dostupna FROM knihy ORDER BY nazev"
+    obecne = db.execute(
+        "SELECT ukoly.id, count(ukoly.id) as počet, predmety.nazev as předmět FROM ukoly join predmety on ukoly.id_predmetu = predmety.id group by predmety.nazev"
     ).fetchall()
     db.close()
-    return render_template("index.html", knihy=knihy)
+    return render_template("index.html", ukoly=obecne)
 
 
-@app.route("/ctenari")
-def ctenari():
+@app.route("/ukoly")
+def ukoly():
     db = get_db()
-    ctenari = db.execute("SELECT ctenari.jmeno, ctenari.trida, count(vypujcky.id) FROM ctenari LEFT JOIN vypujcky ON ctenari.id = vypujcky.ctenar_id GROUP BY ctenari.id ORDER BY ctenari.jmeno"
+    ukoly = db.execute(
+        "SELECT * FROM ukoly JOIN predmety ON ukoly.id_predmetu = predmety.id ORDER BY ukoly.id DESC"
     ).fetchall()
     db.close()
-    return render_template("ctenari.html", ctenari=ctenari)
+    return render_template("index.html", ukoly=ukoly)
 
 
 
-# ---------- Detail: READ jednoho záznamu podle id v URL ----------
-@app.route("/kniha/<int:kniha_id>")
-def kniha(kniha_id):
+@app.route("/ukol/<int:ukol_id>")
+def ukol(ukol_id):
     db = get_db()
-    kniha = db.execute(
-        "SELECT * FROM knihy WHERE id = ?", (kniha_id,)
+    ukol = db.execute(
+        "SELECT * FROM ukoly WHERE id = ?", (ukol_id,)
     ).fetchone()
 
-    if kniha is None:
+    if ukol is None:
         db.close()
-        abort(404)  # kniha s tímto id neexistuje
+        abort(404)
 
-    # JOIN: místo čísla ctenar_id chceme zobrazit jméno čtenáře
-    vypujcky = db.execute(
-        """
-        SELECT v.datum_vypujcky, c.jmeno, c.trida
-        FROM vypujcky AS v
-        JOIN ctenari AS c ON c.id = v.ctenar_id
-        WHERE v.kniha_id = ?
-        ORDER BY v.datum_vypujcky DESC
-        """,
-        (kniha_id,),
-    ).fetchall()
     db.close()
-    return render_template("kniha.html", kniha=kniha, vypujcky=vypujcky)
+    return render_template("index.html", ukol=ukol)
 
 
-# ---------- Seznam s JOINem přes tři tabulky ----------
-@app.route("/vypujcky")
-def vypujcky():
+
+
+@app.route("/zebricek")
+def zebricek():
     db = get_db()
-    radky = db.execute(
-        """
-        SELECT v.datum_vypujcky, k.id AS kniha_id, k.nazev, c.jmeno, c.trida
-        FROM vypujcky AS v
-        JOIN knihy   AS k ON k.id = v.kniha_id
-        JOIN ctenari AS c ON c.id = v.ctenar_id
-        ORDER BY v.datum_vypujcky DESC
-        """
+    zebricek = db.execute(
+       "select count(ukoly.id) as počet, predmety.ucitel from ukoly join predmety on ukoly.id_predmetu = predmety.id group by predmety.ucitel order by počet desc"
     ).fetchall()
     db.close()
-    return render_template("vypujcky.html", vypujcky=radky)
+    return render_template("index.html", zebricek=zebricek)
 
 
 if __name__ == "__main__":

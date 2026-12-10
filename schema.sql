@@ -1,8 +1,8 @@
 -- Struktura databáze ukázkového IS „Školní knihovna“.
 
-DROP TABLE IF EXISTS vypujcky;
-DROP TABLE IF EXISTS ctenari;
-DROP TABLE IF EXISTS knihy;
+DROP TABLE IF EXISTS ukoly;
+DROP TABLE IF EXISTS predmety;
+
 
 CREATE TABLE IF NOT EXISTS "ukoly" (
 	"id" INTEGER NOT NULL,
