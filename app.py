@@ -1,4 +1,5 @@
-"""Ukázkový informační systém „Školní knihovna“ – Flask + SQLite.
+
+"""Školní úkolníček.
 
 Spuštění:
     python init_db.py     (jen poprvé nebo po změně schema.sql / data.sql)
@@ -14,7 +15,7 @@ DATABAZE = Path(__file__).parent / "databaze.db"
 
 
 def get_db():
-    """Otevře spojení s databází."""
+    
     db = sqlite3.connect(DATABAZE)
     db.row_factory = sqlite3.Row            # sloupce jménem: radek["nazev"]
     db.execute("PRAGMA foreign_keys = ON")  # bez toho SQLite cizí klíče nehlídá
@@ -24,11 +25,11 @@ def get_db():
 @app.route("/")
 def index():
     db = get_db()
-    obecne = db.execute(
-        "SELECT ukoly.id, count(ukoly.id) as počet, predmety.nazev as předmět FROM ukoly join predmety on ukoly.id_predmetu = predmety.id group by predmety.nazev"
+    ukoly = db.execute(
+        "SELECT ukoly.*, predmety.nazev FROM ukoly JOIN predmety ON ukoly.id_predmetu = predmety.id ORDER BY ukoly.id DESC"
     ).fetchall()
     db.close()
-    return render_template("index.html", ukoly=obecne)
+    return render_template("index.html", ukoly=ukoly)
 
 
 @app.route("/ukoly")
@@ -46,7 +47,10 @@ def ukoly():
 def ukol(ukol_id):
     db = get_db()
     ukol = db.execute(
-        "SELECT * FROM ukoly WHERE id = ?", (ukol_id,)
+        "SELECT ukoly.*, predmety.nazev FROM ukoly "
+        "JOIN predmety ON ukoly.id_predmetu = predmety.id "
+        "WHERE ukoly.id = ?",
+        (ukol_id,),
     ).fetchone()
 
     if ukol is None:
@@ -54,7 +58,7 @@ def ukol(ukol_id):
         abort(404)
 
     db.close()
-    return render_template("index.html", ukol=ukol)
+    return render_template("index.html", ukoly=[ukol])
 
 
 

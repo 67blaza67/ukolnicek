@@ -14,7 +14,7 @@
     <tr>
         <td><a href="{{ url_for('ukol', ukol_id=ukol['id']) }}">{{ ukol['ukol'] }}</a></td>
         <td>{{ ukol['nazev'] }}</td>
-        <td>{{ ukol['stav'] }}</td>
+        <td>{{ ukol['splneno'] }}</td>
         <td>{{ ukol['datum_odevzdani'] }}</td>
     </tr>
     {% endfor %}
