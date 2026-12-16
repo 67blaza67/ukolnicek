@@ -34,11 +34,7 @@ def index():
 
 @app.route("/ukoly")
 def ukoly():
-    db = get_db()
-    ukoly = db.execute(
-        "SELECT * FROM ukoly JOIN predmety ON ukoly.id_predmetu = predmety.id ORDER BY ukoly.id DESC"
-    ).fetchall()
-    db.close()
+
     return render_template("index.html", ukoly=ukoly)
 
 
@@ -67,10 +63,10 @@ def ukol(ukol_id):
 def zebricek():
     db = get_db()
     zebricek = db.execute(
-       "select count(ukoly.id) as počet, predmety.ucitel from ukoly join predmety on ukoly.id_predmetu = predmety.id group by predmety.ucitel order by počet desc"
+        "SELECT COUNT(ukoly.id) AS pocet, predmety.ucitel FROM ukoly JOIN predmety ON ukoly.id_predmetu = predmety.id GROUP BY predmety.ucitel ORDER BY pocet DESC, predmety.ucitel ASC"
     ).fetchall()
     db.close()
-    return render_template("index.html", zebricek=zebricek)
+    return render_template("zebricek.html", zebricek=zebricek)
 
 
 if __name__ == "__main__":
